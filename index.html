@@ -2,8 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Whodunit Party Engine — Mobile & TV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QRCode Generator -->
@@ -13,7 +16,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Cinzel:wght@600;800&family=JetBrains+Mono:wght@400;700&display=swap');
     body {
       font-family: 'Space Grotesk', sans-serif;
       background-color: #090a0f;
@@ -580,8 +582,21 @@ function isValidRoomCode(code) {
   return typeof code === "string" && /^[A-HJ-NP-Z2-9]{4,8}$/.test(code);
 }
 
+const validMugshotCache = new Map();
 function isValidMugshotDataUrl(dataUrl) {
-  return typeof dataUrl === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]{1,120000}$/.test(dataUrl);
+  if (typeof dataUrl !== "string" || dataUrl.length === 0 || dataUrl.length > 130000) return false;
+  if (validMugshotCache.has(dataUrl)) return validMugshotCache.get(dataUrl);
+  const ok = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]{1,120000}$/.test(dataUrl);
+  if (validMugshotCache.size > 64) validMugshotCache.clear();
+  validMugshotCache.set(dataUrl, ok);
+  return ok;
+}
+
+function handleFirebaseWriteError(label, err, userMessage) {
+  console.warn(`[Sync] ${label} failed:`, err);
+  if (userMessage && typeof alert === "function") {
+    alert(userMessage);
+  }
 }
 
 function isValidMp3Filename(filename) {
@@ -640,7 +655,7 @@ window.addEventListener("pagehide", () => {
 });
 
 /* ============================================================================
-   2. ALL 7 MYSTERY CARTRIDGES (21 ENDINGS) + 3 KILLER VARIANTS + TIMED MID-ACT TWISTS
+   2. ALL 8 MYSTERY CARTRIDGES (24 ENDINGS) + 3 KILLER VARIANTS + TIMED MID-ACT TWISTS
    ============================================================================ */
 const MYSTERY_PACKS = {
   "reunion_99": {
@@ -735,7 +750,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Threaten to play embarrassing voicemail recordings over the PA if Chad doesn't pay your DJ invoice.",
         "act2Prompt": "Share what your backstage DJ booth microphone recorded at 9:08 PM right next to Chad's cooler.",
         "publicAlibi": "DJ Booth Live Mix Log: Monica was actively crossfading records on stage in front of 50 guests from 8:45 to 9:15 PM.",
-        "searchClue": "DJ Booth Audio Log (CLEARED): Confirms Monica never left the stage turntables; her open mic recorded the killer backstage at 9:08 PM."
+        "searchClue": "DJ Booth Audio Log (CLEARED): Confirms Monica never left the stage turntables; her open mic picked up a metallic click and hurried footsteps backstage at 9:08 PM."
       },
       {
         "id": "c_sus6",
@@ -747,7 +762,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Interview guests aggressively about what was hidden inside the 1999 Time Capsule.",
         "act2Prompt": "Reveal that your camcorder night-vision caught a shadowy figure tampering with Chad's cooler at 9:09 PM.",
         "publicAlibi": "Camcorder Continuous Timecode: Proves Devin was filming interviews on the dancefloor from 9:00 to 9:15 PM.",
-        "searchClue": "Vlogger Footage Check (CLEARED): Devin was on the dancefloor; background infrared camera caught the killer leaving the cooler at 9:09 PM."
+        "searchClue": "Vlogger Footage Check (CLEARED): Devin stayed on the dancefloor filming the crowd; a background infrared frame caught a blurred silhouette slipping away from Chad's cooler at 9:09 PM."
       },
       {
         "id": "c_sus7",
@@ -780,7 +795,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "At 9:15 PM, the gym lights shorted out! Prom King Chad King collapsed onstage clutching his Zima bottle\u2014poisoned with fast-acting laboratory aconite!",
         "midRoundTwist": {
           "title": "PAGER ALARM INTERCEPT",
-          "detail": "The school Wi-Fi router just logged a wireless biometric override signal sent from Nadia Smart's retro pager at 9:03 PM\u2014temporarily unlocking Nadia's 'sealed' chemical briefcase backstage!"
+          "detail": "The school Wi-Fi router just logged a wireless biometric override signal sent from a 1999 Valedictorian-registered retro pager at 9:03 PM\u2014temporarily unlocking a 'sealed' backstage chemical briefcase!"
         },
         "forensicAutopsy": [
           {
@@ -977,7 +992,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Hint that someone on board received a $10M black-market wire offer tonight.",
         "act2Prompt": "Confirm that at 20:45 you intercepted an encrypted message telling the killer to silence Commander Dan before dawn.",
         "publicAlibi": "Faraday Comms Cage Log: Sammy was sealed inside the comms vault during the solar storm.",
-        "searchClue": "Encrypted Comms Log (CLEARED): Confirms the killer stood to lose $10M if Commander Dan's dawn audit reached Earth."
+        "searchClue": "Encrypted Comms Log (CLEARED): Radio traffic is clean on Sammy's station; flags a blocked off-station transfer worth $10M tied to Commander Dan's dawn audit."
       },
       {
         "id": "c_sus7",
@@ -989,7 +1004,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Question why restricted hazardous materials were checked out of storage at 20:30.",
         "act2Prompt": "Verify that the exact equipment used to sabotage Pod B was signed out by tonight's killer at 20:30.",
         "publicAlibi": "Supply Vault A Lockdown: Talia was locked inside the cargo vault conducting an automated audit from 21:00 to 21:20.",
-        "searchClue": "Quartermaster Digital Ledger (CLEARED): Matches the checkout badge on the murder weapon directly to the killer."
+        "searchClue": "Quartermaster Digital Ledger (CLEARED): Talia's personal tool locker is sealed and intact; the checkout terminal logs one unverified override badge pulled from the emergency rack before 21:05."
       },
       {
         "id": "c_sus8",
@@ -1001,7 +1016,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Complain that someone has been using Observation Pod B to stash illegal cargo.",
         "act2Prompt": "Testify that you heard Commander Dan confront the killer outside Pod B ten minutes before the blackout.",
         "publicAlibi": "Decon Shower Log: Max was sealed in the mandatory 30-minute suit decontamination chamber from 20:55 to 21:25.",
-        "searchClue": "Airlock Corridor Audio Log (CLEARED): Confirms Dan caught the killer red-handed outside Pod B at 21:05."
+        "searchClue": "Airlock Corridor Audio Log (CLEARED): Max's suit beacon places him in Mining Bay 4; faint bulkhead audio captures a heated argument and hatch latch outside Pod B at 21:05."
       }
     ],
     "variants": [
@@ -1026,7 +1041,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Contraband Manifest",
-            "detail": "Dan's datapad had just photographed Crate #99 in the shuttle bay: stolen Syndicate weapons hidden inside Rocco's fuel pods."
+            "detail": "Dan's datapad had just photographed Crate #99 in the shuttle bay: stolen Syndicate weapons hidden inside the shuttle's reserve fuel pods."
           }
         ],
         "solutionText": "Rocco Fly (The Smuggler Pilot) vented Observation Pod B! Rocco was smuggling stolen Syndicate weapons inside the shuttle's reserve fuel pods. When Commander Dan photographed Crate #99 at 21:05, Rocco jammed Pod B with a pirate bypass dongle, tore a leather fingerless flight glove on the hatch lever, and blew the viewport seal with shuttle hydrazine!",
@@ -1155,7 +1170,7 @@ const MYSTERY_PACKS = {
         "role": "suspect",
         "essential": true,
         "costume": "All-white linen tunic, wooden beads, relaxed resort vibe.",
-        "bio": "You convinced Richie to invest $5M in 'ChakraCoin' and custom longevity elixirs.",
+        "bio": "You convinced Richie to invest €5M in 'ChakraCoin' and custom longevity elixirs.",
         "act1Prompt": "Preach about 'detoxing negative financial vibrations' while hiding the fact that ChakraCoin crashed.",
         "act2Prompt": "Insist you were on the bow heli-pad leading a sunset breathwork meditation from 7:00 to 7:18 PM!",
         "publicAlibi": "Bow Heli-Pad Log: Zack set up yoga mats on the forward deck at 6:55 PM.",
@@ -1168,9 +1183,9 @@ const MYSTERY_PACKS = {
         "essential": true,
         "costume": "Designer vest over resort wear, smart ring, stressed expression.",
         "bio": "You desperately need Richie's Series-B venture wire transfer before payroll bounces on Monday.",
-        "act1Prompt": "Corner Richie repeatedly to get him to authorize the $10M wire transfer on his phone.",
-        "act2Prompt": "Point out that Richie's $10M banking app required Richie's live pulse & FaceID at 10:00 PM tonight\u2014his death literally bankrupts your startup!",
-        "publicAlibi": "Banking App Log: Uncompleted $10M wire transfer to Timmy's startup automatically canceled when Richie's biometric pulse stopped.",
+        "act1Prompt": "Corner Richie repeatedly to get him to authorize the €10M wire transfer on his phone.",
+        "act2Prompt": "Point out that Richie's €10M banking app required Richie's live pulse & FaceID at 10:00 PM tonight\u2014his death literally bankrupts your startup!",
+        "publicAlibi": "Banking App Log: Uncompleted €10M wire transfer to Timmy's startup automatically canceled when Richie's biometric pulse stopped.",
         "searchClue": "Main Salon Witness Log (CLEARED): Timmy was sitting at the lower-deck piano bar with the Captain from 6:55 to 7:18 PM."
       },
       {
@@ -1183,7 +1198,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Threaten to leak gossip about the Banks family unless Richie funds your Italian cinema masterpiece.",
         "act2Prompt": "Reveal that while checking your lipstick in the upper sundeck mirror at 7:09 PM, you saw the killer tampering with Richie's crystal tumbler inside the VIP pantry!",
         "publicAlibi": "Lower Lounge Bar Tab: Timestamped champagne service confirms Vivian was on the lower deck at 7:15 PM.",
-        "searchClue": "Upper Mirror Eyewitness Note (CLEARED): Vivian's compact mirror reflection caught the killer inside the VIP garnish pantry at 7:09 PM."
+        "searchClue": "Upper Mirror Eyewitness Note (CLEARED): Vivian never left the velvet lounge; her compact mirror caught a hurried sleeve reaching past the glass racks inside the VIP garnish pantry at 7:09 PM."
       },
       {
         "id": "c_sus5",
@@ -1219,7 +1234,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Seethe about billionaire palates and guard your galley kitchen.",
         "act2Prompt": "Verify that your heavy ceramic mortar and pestle was taken up to the sundeck bar at 6:45 PM.",
         "publicAlibi": "Galley Staff Witness: Chef Enzo and three sous-chefs were plating 40 crudo courses below deck from 6:45 to 7:25 PM.",
-        "searchClue": "Galley Inventory Check (CLEARED): Confirms the mortar and pestle under the VIP pantry sink contains residue from the killer's poison."
+        "searchClue": "Galley Inventory Check (CLEARED): Enzo's chef knives and seasoning jars are spotless; a borrowed ceramic mortar under the VIP pantry sink smells faintly of bitter botanical residue."
       },
       {
         "id": "c_sus8",
@@ -1231,7 +1246,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Film 'get ready with me on my billionaire yacht' clips in every corner.",
         "act2Prompt": "Show the background of your 7:11 PM 4K sunset reel: it caught the killer red-handed behind the upper pantry glass!",
         "publicAlibi": "4K Livestream Metadata: Sienna was filming herself continuously on the bow rail from 7:05 to 7:18 PM.",
-        "searchClue": "Sienna's 4K Reel Background (CLEARED): High-resolution video frame at 7:11 PM captures the killer spiking Richie's crystal tumbler."
+        "searchClue": "Sienna's 4K Reel Background (CLEARED): Proves Sienna was posing by the bow rail; a background reflection at 7:11 PM catches someone hovering over Richie's crystal tumbler at the sundeck bar."
       }
     ],
     "variants": [
@@ -1240,7 +1255,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "As the foghorn blasted at 7:15 PM, Richie Banks sipped his smoky mezcal negroni and collapsed\u2014poisoned with lethal digitalis (foxglove) heart drops!",
         "midRoundTwist": {
           "title": "ZURICH INFIDELITY CLAUSE",
-          "detail": "Richie's Swiss lawyer just radioed the bridge: Richie's prenup only voided Gigi's payout if he lived to sign the 7:30 PM infidelity filing\u2014meaning his sudden 'heart failure' at 7:15 PM awards Gigi 50 Million Euros!"
+          "detail": "Richie's Swiss lawyer just radioed the bridge: the prenup only voided the spousal payout if Richie lived to sign the 7:30 PM infidelity filing\u2014meaning his sudden 'heart failure' at 7:15 PM locks in a 50 Million Euro inheritance!"
         },
         "forensicAutopsy": [
           {
@@ -1256,13 +1271,13 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Zurich Lawyer Fax",
-            "detail": "Richie was 15 minutes away from signing a divorce filing triggered by Gigi's secret affair, which would void Gigi's inheritance."
+            "detail": "Richie was 15 minutes away from signing a divorce filing triggered by a spouse's secret affair, voiding the prenup payout."
           }
         ],
         "solutionText": "Gigi Banks (The Trophy Spouse) poisoned Richie's cocktail! Richie's private investigator caught Gigi's affair and drafted an infidelity divorce paper for 7:30 PM that would leave Gigi penniless\u2014whereas if Richie died of 'heart failure' while still married, Gigi inherited 50 Million Euros. Gigi spiked the mezcal glass with Swiss digitalis drops at 7:11 PM, snapping a diamond link off her Cartier bracelet!",
         "overrides": {
           "c_sus1": {
-            "act2Prompt": "Claim your diamond bracelet broke on the lower deck and swear Fabian poured the drink! Blame Timmy or Fabian for hating Richie!",
+            "act2Prompt": "Claim your diamond bracelet broke on the lower deck and swear Fabian poured the drink! Blame Zack or Fabian for hating Richie!",
             "searchClue": "SEARCH OF GIGI'S CAFTAN & PURSE (SMOKING GUN): Her Cartier bracelet is missing the exact diamond link found at the scene, her purse holds the Swiss Digitalis prescription receipt, and she inherits 50M Euros!"
           }
         }
@@ -1272,7 +1287,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "As the foghorn blasted at 7:15 PM, Richie Banks sipped his smoky mezcal negroni and collapsed\u2014poisoned with lethal monkshood (wolf's-bane) root tincture!",
         "midRoundTwist": {
           "title": "BOW MEDITATION AUDIO LOOP",
-          "detail": "The yacht's deckhand just found a Bluetooth speaker hidden under the bow yoga pillows playing a pre-recorded loop of Zack's chanting while Zack snuck up the portside ladder to the sundeck bar at 7:08 PM!"
+          "detail": "The yacht's deckhand just found a Bluetooth speaker hidden under the bow yoga pillows playing a pre-recorded chanting loop\u2014while portside deck sensors caught someone slipping up the ladder to the sundeck bar at 7:08 PM!"
         },
         "forensicAutopsy": [
           {
@@ -1288,14 +1303,14 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Interpol Fraud Warrant",
-            "detail": "Richie had just discovered Zack stole his $5M 'ChakraCoin' investment into a personal hardware wallet and called Interpol."
+            "detail": "Richie had just flagged a missing €5M 'ChakraCoin' reserve wired into a private hardware wallet\u2014and scheduled an Interpol call for 7:30 PM."
           }
         ],
-        "solutionText": "Zack Zen (The Crypto Guru) poisoned Richie's cocktail! Zack had stolen Richie's $5 Million crypto investment into a hidden ledger wallet, and Richie was calling Interpol at 7:30 PM. At 7:09 PM, Zack snuck into the upper pantry, spiked Richie's mezcal with Himalayan Monkshood tincture masked with ceremonial agave, and snapped a sandalwood bead into the life ring!",
+        "solutionText": "Zack Zen (The Crypto Guru) poisoned Richie's cocktail! Zack had stolen Richie's €5 Million crypto investment into a hidden ledger wallet, and Richie was calling Interpol at 7:30 PM. At 7:09 PM, Zack snuck into the upper pantry, spiked Richie's mezcal with Himalayan Monkshood tincture masked with ceremonial agave, and snapped a sandalwood bead into the life ring!",
         "overrides": {
           "c_sus2": {
             "act2Prompt": "Insist your holistic tinctures are 100% peaceful herbs and claim you were meditating on the bow! Blame Fabian for preparing the drink!",
-            "searchClue": "SEARCH OF ZACK'S TUNIC & POUCH (SMOKING GUN): His sandalwood wrist mala is missing a bead, his pouch holds the matching 'Chakra-Root #9' monkshood dropper and a $5M stolen crypto hardware wallet!"
+            "searchClue": "SEARCH OF ZACK'S TUNIC & POUCH (SMOKING GUN): His sandalwood wrist mala is missing a bead, his pouch holds the matching 'Chakra-Root #9' monkshood dropper and a €5M stolen crypto hardware wallet!"
           }
         }
       },
@@ -1413,7 +1428,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Apologize to campers for Ranger Bob's power trip and hint that tonight is Ranger Bob's last night on payroll.",
         "act2Prompt": "Confirm that someone sabotaged the master breaker shed right before Ranger Bob was killed at Site 14!",
         "publicAlibi": "Camp Lodge Office CCTV: Shows Dakota was behind the check-in desk processing receipts at 9:25 PM.",
-        "searchClue": "Lodge Office Audit (CLEARED): Confirms Dakota was at the front desk and discovered the killer's sabotage in the breaker shed."
+        "searchClue": "Lodge Office Audit (CLEARED): Confirms Dakota checked in campers during the rainstorm and logged a flickering breaker-shed overload alert right before Site 14 went dark."
       },
       {
         "id": "c_sus5",
@@ -1425,7 +1440,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Recruit campers for a secret midnight paddle despite Ranger Bob's ban.",
         "act2Prompt": "Reveal that your wildlife trail cam behind Site 14 snapped an infrared photo at 9:15 PM of the killer setting the trap!",
         "publicAlibi": "Boathouse Dock Log: Tucker was locking up kayaks at the lakefront dock with four campers at 9:30 PM.",
-        "searchClue": "Trail Cam SD Card (CLEARED): Infrared photo at 9:15 PM captures the killer sabotaging the Site 14 pedestal."
+        "searchClue": "Trail Cam SD Card (CLEARED): Places Tucker chaining kayaks at the dock; an infrared frame at 9:15 PM catches a hooded figure crouching beside the Site 14 pedestal."
       },
       {
         "id": "c_sus6",
@@ -1437,7 +1452,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Communicate via walkie-talkie terminology ('Copy that, hard left!') while complaining about Ranger Bob.",
         "act2Prompt": "Testify that at 9:26 PM you saw the killer washing mud and trace residue off their gear outside the bathhouse.",
         "publicAlibi": "Gazebo Card Game Witness: Wanda was playing cards under the main gazebo with five guests from 9:15 to 9:35 PM.",
-        "searchClue": "Bathhouse Drain Trap (CLEARED): Contains physical trace washed off by the killer at 9:26 PM."
+        "searchClue": "Bathhouse Drain Trap (CLEARED): Wanda's gloves and boots are dry and clean; the sink trap caught rinsed mud, sap, and chemical residue flushed down at 9:26 PM."
       },
       {
         "id": "c_sus7",
@@ -1449,7 +1464,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Ask who has been disturbing the protected forest boundary behind Site 14.",
         "act2Prompt": "Confirm the exact botanical and chemical trace found in the mud behind Site 14.",
         "publicAlibi": "Pavilion Lecture Attendance: Prof. Pine was giving a tree-ring talk at the main fire pit at 9:30 PM.",
-        "searchClue": "Botanical Forensics Note (CLEARED): Matches the trace at Site 14 directly to the killer's campsite."
+        "searchClue": "Botanical Forensics Note (CLEARED): Prof. Pine's sample pouches are sealed; the crushed foliage scraped off the Site 14 pedestal matches rare ridge spores tracked back across camp."
       },
       {
         "id": "c_sus8",
@@ -1461,7 +1476,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Hum acoustic riffs and protest Ranger Bob's 'No Acoustic Instruments After Dusk' rule.",
         "act2Prompt": "Testify that you saw Ranger Bob hand Citation #099 to the killer at 9:05 PM, who threatened to silence Ranger Bob before the Rangers arrived!",
         "publicAlibi": "Fire Pit Group Photo: Timestamped 9:29 PM showing Wally leading a singalong at the central fire ring.",
-        "searchClue": "Trash Bin Recovery (CLEARED): Torn top corner of Citation #099 recovered in the killer's campsite bin."
+        "searchClue": "Trash Bin Recovery (CLEARED): Wally's guitar case holds only picks and lyric sheets; a damp torn corner of Citation #099 was fished out of the outer campsite burn barrel."
       }
     ],
     "variants": [
@@ -1502,7 +1517,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "CRACK OF THUNDER! At 9:30 PM, the Site 14 power pedestal shorted out and Ranger Bob was found electrocuted via the master campground maintenance override key!",
         "midRoundTwist": {
           "title": "AUTOMATED FRONT DESK SCRIPT",
-          "detail": "The Lodge computer audit just revealed that the check-in receipts printed at 9:22 PM were queued on an automated batch timer while Dakota slipped out the back window toward Site 14!"
+          "detail": "The Lodge computer audit just revealed that the check-in receipts printed at 9:22 PM were queued on an automated batch timer\u2014and the back office window latch facing Site 14 was left unbolted!"
         },
         "forensicAutopsy": [
           {
@@ -1524,7 +1539,7 @@ const MYSTERY_PACKS = {
         "solutionText": "Dakota Camp (The Owner's Kid) electrocuted Ranger Bob at Site 14! Ranger Bob wasn't just writing noise tickets\u2014Ranger Bob discovered Dakota had embezzled $300,000 from the family resort and dumped septic chemicals into the creek. At 9:20 PM, Dakota used Brass Master Key #01 to bridge the live 240V busbar at Site 14, tearing a 'Whispering Pines' denim patch and dropping lavender vape oil at the scene!",
         "overrides": {
           "c_sus4": {
-            "act2Prompt": "Claim you were at the front lodge check-in desk all night! Blame Cody or Buck for rigging the power pedestal!",
+            "act2Prompt": "Claim you were at the front lodge check-in desk all night! Blame Cody or Forrest for rigging the power pedestal!",
             "searchClue": "SEARCH OF DAKOTA'S JACKET & DESK (SMOKING GUN): Her denim sleeve is missing the 'Whispering Pines' patch found in the mud, she carries Brass Master Key #01, a lavender vape pen, and the embezzled ledger!"
           }
         }
@@ -1534,7 +1549,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "CRACK OF THUNDER! At 9:30 PM, the Site 14 shore power pedestal exploded in blue sparks\u2014Ranger Bob was electrocuted via a rigged 240V copper grounding wire!",
         "midRoundTwist": {
           "title": "STARLINK OBSTRUCTION LOG",
-          "detail": "Park Rangers just downloaded the satellite dish telemetry from Cody's Overland Rig: three 200-year-old protected cedars blocking his signal were felled with an electric chainsaw at 8:30 PM!"
+          "detail": "Park Rangers just downloaded satellite dish telemetry from a rooftop-mounted Overland rig: three 200-year-old protected cedars blocking the signal were felled with an electric chainsaw at 8:30 PM!"
         },
         "forensicAutopsy": [
           {
@@ -1556,7 +1571,7 @@ const MYSTERY_PACKS = {
         "solutionText": "Cody Gear (The Big-Rig Camper) rigged the 50-amp pedestal! Cody illegally sawed down three protected 200-year-old red cedars behind Site 14 to clear his Starlink view. Ranger Bob wrote him Citation #099 ($100,000 forestry felony), so Cody taped the main breaker open with OverlandPro tape and wired the wet pedestal handle with orange marine cable!",
         "overrides": {
           "c_killer": {
-            "act2Prompt": "Claim you were inside your rooftop tent brewing espresso! Blame Buck for overloading the power grid!",
+            "act2Prompt": "Claim you were inside your rooftop tent brewing espresso! Blame Forrest or Dakota for overloading the power grid!",
             "searchClue": "SEARCH OF CODY'S RIG & BOOTS (SMOKING GUN): Size-10 Vibram boots caked in cedar sawdust & blue lithium grease; pouch holds wire crimpers with orange marine shavings and OverlandPro tape!"
           }
         }
@@ -1655,7 +1670,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Take furious notes on everyone's tasting comments.",
         "act2Prompt": "Share Pierre's final whispered words at 9:12 PM identifying what he smelled in the glass.",
         "publicAlibi": "Banquet Seating Chart: Olivia was seated at the south end of the table flanked by two collectors.",
-        "searchClue": "Critic's Tasting Notebook (CLEARED): Corroborates the exact masking flavor used by the killer."
+        "searchClue": "Critic's Tasting Notebook (CLEARED): Olivia's glass contains only crisp Sauvignon Blanc; her notes mention a sharp herbal glaze masking bitterness in Barrel #01's sample."
       },
       {
         "id": "c_sus6",
@@ -1667,7 +1682,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Tap on barrels to check their resonance and demand payment.",
         "act2Prompt": "Point out a trail of fresh physical droplets leading from Barrel #01 directly to the killer's tasting station.",
         "publicAlibi": "Outer Archway Witness: Dan was sealing Barrel #44 with three staff witnesses at 9:18 PM.",
-        "searchClue": "Cellar Floor Trace (CLEARED): Trail of residue leads from Barrel #01 straight to the killer."
+        "searchClue": "Cellar Floor Trace (CLEARED): Dan's sawdust-coated apron checks out clean; scuff marks and dark droplets trail away from Barrel #01 toward the upper tasting alcove."
       },
       {
         "id": "c_sus7",
@@ -1679,7 +1694,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Boast about your subterranean wine vault.",
         "act2Prompt": "Confirm what your financial records reveal about the killer's motive.",
         "publicAlibi": "Smart-Glasses Video Log: Confirms Preston never left Seat #6 during the blind tasting.",
-        "searchClue": "Collector's Financial Audit (CLEARED): Confirms the killer faced financial ruin if Pierre spoke out at 9:30 PM."
+        "searchClue": "Collector's Financial Audit (CLEARED): Preston's wire transfers are completely legitimate; Pierre's draft notes show a different guest faced imminent bankruptcy after 9:30 PM."
       },
       {
         "id": "c_sus8",
@@ -1691,7 +1706,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Insist that cheese is superior to wine.",
         "act2Prompt": "Testify that at 8:55 PM the killer borrowed a sweet culinary reduction from your cheese table to mask the poison's bitter taste!",
         "publicAlibi": "Cheese Station Service Log: Clara was slicing truffle Comt\u00e9 under the chandelier when the candles went out.",
-        "searchClue": "Pairing Table Inventory (CLEARED): Confirms the killer took the masking glaze at 8:55 PM."
+        "searchClue": "Pairing Table Inventory (CLEARED): Clara's knife roll is clean and locked; the finishing-glaze squeeze bottle on the tasting board disappeared right around 8:55 PM."
       }
     ],
     "variants": [
@@ -1716,7 +1731,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Sommelier Blackbook",
-            "detail": "Pierre wrote: 'Sara secretly poisoned the estate's rootstock to tank the $40M corporate buyout\u2014exposing her at 9:30 PM.'"
+            "detail": "A folded buyout memo accuses an estate heir of secretly poisoning the vineyard's rootstock to tank the $40M corporate sale\u2014marked 'EXPOSE AT 9:30 PM.'"
           }
         ],
         "solutionText": "Sara Vine (The Cut-Off Heiress) poisoned Pierre's silver tastevin! Sara had been sabotaging the vineyard's vines to scare off the corporate buyer and reclaim the estate for pennies. When Pierre caught her, Sara unlocked the 1920s family vault with her heirloom bronze key, took antique copper-arsenate pesticide, masked it with fig-balsamic glaze, and spiked Pierre's cup!",
@@ -1732,7 +1747,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "SHATTERING CRYSTAL! At 9:20 PM, Wine Judge Pierre slumped over Barrel #01\u2014poisoned with concentrated nicotine-sulfate greenhouse insecticide in his silver tastevin!",
         "midRoundTwist": {
           "title": "AGRICULTURAL LAB FAX",
-          "detail": "The Okanagan Agricultural Lab just faxed Pierre's portable printer: Marco Grape's 'Biodynamic' vineyard tested positive for banned synthetic boosters and concentrated black-leaf nicotine-sulfate!"
+          "detail": "The Okanagan Agricultural Lab just faxed Pierre's portable printer: a supposedly 'Biodynamic' Okanagan vineyard tested positive for banned synthetic boosters and concentrated black-leaf nicotine-sulfate!"
         },
         "forensicAutopsy": [
           {
@@ -1748,7 +1763,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Sommelier Blackbook",
-            "detail": "Pierre wrote: 'Marco's 100% Organic wine tested positive for banned synthetic growth boosters\u2014revoking his certification at 9:30 PM.'"
+            "detail": "A lab envelope flags a supposedly '100% Organic' Okanagan vintage for banned synthetic growth boosters\u2014revocation notice timed for 9:30 PM."
           }
         ],
         "solutionText": "Marco Grape (The Rival Winemaker) poisoned Pierre's silver tastevin! Marco's 'organic' vineyard was secretly using banned synthetic boosters, and Pierre's lab test was about to bankrupt him at 9:30 PM. At 9:08 PM, Marco spiked Pierre's cup with concentrated nicotine-sulfate insecticide masked with blackberry compote, tearing a tweed button off his waistcoat!",
@@ -1780,7 +1795,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Sommelier Blackbook",
-            "detail": "Pierre wrote: 'Arthur's Auction Lot #82 is counterfeit $15 merlot sealed with crimson glue wax. Calling Fraud Squad at 9:30 PM.'"
+            "detail": "An authentication slip flags Auction Lot #82 as counterfeit $15 merlot sealed with crimson glue wax\u2014Fraud Squad scheduled for 9:30 PM."
           }
         ],
         "solutionText": "Arthur Bid (The Wine Auctioneer) poisoned Pierre's silver tastevin! Arthur made $3 Million relabeling bulk merlot as '1982 Phantom Reserve' using synthetic crimson hot-glue wax and dark-cherry glaze. When Pierre spotted the fake wax, Arthur stole sulfite sanitizer at 8:48 PM, borrowed dark-cherry glaze at 8:55 PM, and spiked Pierre's cup!",
@@ -1861,7 +1876,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Shove a microphone in everyone's face asking what they would do for $400 million.",
         "act2Prompt": "Reveal that your omni-directional mic left on the library mantel recorded the Grandfather Clock secret door creaking open at 9:11 PM!",
         "publicAlibi": "Podcast Recording Timecode: Proves Wendy was interviewing the butler in the foyer from 9:00 to 9:18 PM.",
-        "searchClue": "Wendy's Audio Recorder (CLEARED): Confirms Wendy was in the foyer; background audio captures the killer inside the library at 9:11 PM."
+        "searchClue": "Wendy's Audio Recorder (CLEARED): Places Wendy recording commentary in the foyer; background audio picks up the heavy library clock case creaking shut at 9:11 PM."
       },
       {
         "id": "c_sus4",
@@ -1885,7 +1900,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Warn the family that once the clock strikes 9:30 PM, the disinheritance becomes irreversible.",
         "act2Prompt": "Confirm that the stolen draft page from your briefcase specifically named tonight's killer.",
         "publicAlibi": "Study Fax Log: Brenda was on a landline conference call with Probate Court from 9:00 to 9:19 PM.",
-        "searchClue": "Attorney Briefcase Audit (CLEARED): Carbon copy proves the killer stood to go to prison at 9:30 PM."
+        "searchClue": "Attorney Briefcase Audit (CLEARED): Brenda's copies of the old will are untouched; the carbon sheet beneath Walt's new codicil warns one heir faced prosecution at 9:30 PM."
       },
       {
         "id": "c_sus6",
@@ -1897,7 +1912,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Remind everyone that Grandpa Walt's heart is surprisingly strong despite his age.",
         "act2Prompt": "Confirm the exact chemical signature of the poison used in the brandy glass.",
         "publicAlibi": "Dispensary Log: Dr. Ted was organizing files in the east wing clinic with the nurse at 9:12 PM.",
-        "searchClue": "Medical Bag Check (CLEARED): All medical vials accounted for; corroborates the killer's forensic trace."
+        "searchClue": "Medical Bag Check (CLEARED): Every sedative vial in Dr. Ted's leather bag is accounted for and sealed; his symptom checklist rules out natural heart failure."
       },
       {
         "id": "c_sus7",
@@ -1909,7 +1924,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Complain that someone tracked mud from the secret cellar stairs into the hall.",
         "act2Prompt": "Testify that you saw a figure enter the secret passage behind the Grandfather Clock at 9:09 PM.",
         "publicAlibi": "Boiler Room Log: Fiona was resetting the manor steam radiators with the housekeeper at 9:12 PM.",
-        "searchClue": "Secret Passage Floor Sweep (CLEARED): Matches the physical item dropped behind the Grandfather Clock directly to the killer."
+        "searchClue": "Secret Passage Floor Sweep (CLEARED): Fiona's pruning shears are wiped dry in the mudroom; fresh carpet lint and snapped fibers were caught behind the Grandfather Clock hinge."
       },
       {
         "id": "c_sus8",
@@ -1930,7 +1945,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "CLAP OF THUNDER! At 9:15 PM, the manor lights flickered out and Grandpa Walt collapsed over his mahogany desk\u2014poisoned via equine strychnine slipped into his 1895 Courvoisier brandy!",
         "midRoundTwist": {
           "title": "BILLIARDS ROOM AUDIO TRAP",
-          "detail": "Estate security just checked the Billiards Room: a metronome was taped to a polo mallet to make rhythmic 'cue ball clicking' noises while Cousin Brad snuck up the secret Grandfather Clock passage at 9:09 PM!"
+          "detail": "Estate security just checked the Billiards Room: a metronome was taped to a polo mallet to make rhythmic 'cue ball clicking' noises while someone slipped up the secret Grandfather Clock passage at 9:09 PM!"
         },
         "forensicAutopsy": [
           {
@@ -1946,7 +1961,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Missing Codicil Page",
-            "detail": "Grandpa Walt had discovered Brad forged Grandpa Walt's signature on a $4M Monte Carlo loan shark note."
+            "detail": "Grandpa Walt had flagged a forged signature on a $4M Monte Carlo loan shark note bearing the initials 'C.B.'"
           }
         ],
         "solutionText": "Cousin Brad (The Gambling Polo Player) poisoned Grandpa Walt's brandy! Brad had forged Grandpa Walt's signature on $4 Million of Monte Carlo gambling markers. At 9:09 PM, Brad rigged a metronome in the Billiards Room, snuck through the Grandfather Clock passage (leaving blue billiard chalk and a torn silk polo ascot thread), and spiked the brandy with equine strychnine from his polo stable kit!",
@@ -1978,7 +1993,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Missing Codicil Page",
-            "detail": "Grandpa Walt discovered Cora was smuggling illegal endangered animal pelts through the estate museum."
+            "detail": "Grandpa Walt uncovered customs seizure notices linking the Conservatory's 'estate museum' crates to illegal endangered animal pelts."
           }
         ],
         "solutionText": "Aunt Cora (The Creepy Taxidermist) poisoned Grandpa Walt's brandy! Grandpa Walt caught Cora running an illegal endangered-species smuggling ring out of the manor museum. At 9:08 PM, Cora used the service passage from the Conservatory, snagged a peacock feather and Victorian mourning bead in the clock door, and spiked his Courvoisier with taxidermy arsenic masked with elderberry cordial!",
@@ -2010,7 +2025,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Missing Codicil Page",
-            "detail": "Grandpa Walt's art appraiser proved Leo stole $12M of original Old Master paintings from the library and hung fakes."
+            "detail": "Grandpa Walt's art appraiser flagged $12M of Old Master library canvases that had been swapped out for fresh turpentine-smelling fakes."
           }
         ],
         "solutionText": "Leo Paint (The Shady Art Cousin) poisoned Grandpa Walt's brandy! Leo secretly sold $12 Million of Grandpa Walt's Old Master paintings and replaced them with forgeries. Before Grandpa Walt could call Scotland Yard at 9:30 PM, Leo slipped through the Portrait Gallery secret passage at 9:10 PM, left crimson oil paint and black beret fibers on the clock latch, and spiked the brandy with cadmium restoration solvent!",
@@ -2103,7 +2118,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Film aesthetic spa transition videos while pleading with Simon not to cancel your brand.",
         "act2Prompt": "Reveal that your phone left recording a timelapse by the Koi Pond caught someone wedging a bamboo stick into Steam Suite #1's door at 9:11 PM!",
         "publicAlibi": "Koi Pond Foot-Soak Log: Bella had her feet in the doctor-fish tank from 9:02 to 9:18 PM.",
-        "searchClue": "Koi Pond Timelapse Video (CLEARED): Proves Bella stayed in the foot bath while capturing the killer outside Suite #1 at 9:11 PM."
+        "searchClue": "Koi Pond Timelapse Video (CLEARED): Proves Bella stayed in the foot bath filming skincare clips while a hooded figure passed outside VIP Steam Suite #1 at 9:11 PM."
       },
       {
         "id": "c_sus5",
@@ -2115,7 +2130,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Demonstrate how squeezing lime turns blue butterfly-pea tea bright purple.",
         "act2Prompt": "Testify that someone snuck into the tea bar at 9:04 PM and stole a serving tray headed for Suite #1.",
         "publicAlibi": "Tea Lounge Witness: Five guests watched Daisy pouring hot jasmine tea in the relaxation lounge from 9:00 to 9:20 PM.",
-        "searchClue": "Tea Bar Counter Swab (CLEARED): Matches the trace left by the killer when spiking Simon's tea."
+        "searchClue": "Tea Bar Counter Swab (CLEARED): Daisy's loose-leaf tins test pure and uncontaminated; a stray damp ring beside the kettle holds bitter botanical residue not on the spa menu."
       },
       {
         "id": "c_sus6",
@@ -2127,7 +2142,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Shush anyone speaking above a whisper and guard your locker key.",
         "act2Prompt": "Confirm what you overheard through the air vent between Flotation Pod B and Steam Suite #1 at 9:10 PM.",
         "publicAlibi": "Sensory Deprivation Pod Log: Pod B remained sealed from the inside from 8:55 to 9:18 PM.",
-        "searchClue": "Vent Audio Testimony (CLEARED): Corroborates the killer confronting Simon inside Suite #1."
+        "searchClue": "Vent Audio Testimony (CLEARED): Blake's panic-room key never turned; through the brass vent he heard whispered threats inside Suite #1 moments before the glass shattered."
       },
       {
         "id": "c_sus7",
@@ -2151,7 +2166,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Measure the temperature of everyone's drinks and mutter about code violations.",
         "act2Prompt": "Confirm that the VIP Steam Suite #1 external thermostat safety limiter was manually bypassed at 9:11 PM.",
         "publicAlibi": "Basement Boiler Room Log: Tammy was inspecting the main water filtration valves downstairs at 9:12 PM.",
-        "searchClue": "Thermostat Forensic Swab (CLEARED): Matches the physical residue on the steam valve directly to the killer."
+        "searchClue": "Thermostat Forensic Swab (CLEARED): Tammy's test kit and clipboard are spotless; a sticky resin smudge clung to the brass steam valve beside Suite #1's control dial."
       }
     ],
     "variants": [
@@ -2176,7 +2191,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Critic's Dictaphone",
-            "detail": "Simon recorded proof that Boss Nina was filling $400 'Pure Royal Thai Silk Oil' bottles with $3 synthetic solvent."
+            "detail": "Simon's hidden lab receipt shows $400 'Pure Royal Thai Silk Oil' bottles were being refilled from $3 synthetic solvent drums."
           }
         ],
         "solutionText": "Boss Nina (The Spa Owner) murdered Simon Snob! Simon discovered Nina was defrauding her $20 Million buyout investors by bottling cheap synthetic solvent as rare Thai essential oil. At 9:09 PM, Nina slipped through the reception linen passage with Founder Keycard #01, spiked Simon's tea with boiler descaler masked with pandan syrup, and wedged the steam door shut with her golden-orchid hairpin!",
@@ -2208,7 +2223,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Critic's Dictaphone",
-            "detail": "Simon uncovered that Master Ken was operating an unlicensed underground nerve-block clinic for wealthy fugitives after hours."
+            "detail": "Simon uncovered an after-hours clinic ledger tracking unlicensed nerve-block treatments run out of the back apothecary."
           }
         ],
         "solutionText": "Master Ken (The Massage Healer) murdered Simon Snob! Simon caught Ken running an illegal after-hours medical clinic using banned neurotoxins. At 9:10 PM, Ken jammed the Suite #1 door (leaving yellow turmeric beeswax and a braided hemp fiber on the handle) and poured lethal Strychnos root extract mixed with camphor oil onto the red-hot steam stones!",
@@ -2224,7 +2239,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "SHATTERING PORCELAIN! At 9:15 PM, Critic Simon collapsed outside VIP Steam Suite #1\u2014poisoned via concentrated Japanese Star Anise toxin slipped into his cold-pressed lotus tea!",
         "midRoundTwist": {
           "title": "SALT CAVE DECOY PILLOWS",
-          "detail": "The Salt Cave attendant just checked Lounger #3: Suki stuffed two heated bolster pillows under a cashmere blanket with cucumber slices on top to fake her presence from 9:04 to 9:14 PM!"
+          "detail": "The Salt Cave attendant just checked Lounger #3: someone arranged two heated bolster pillows under a cashmere blanket with cucumber slices on top to mimic a sleeping guest from 9:04 to 9:14 PM!"
         },
         "forensicAutopsy": [
           {
@@ -2240,7 +2255,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Critic's Dictaphone",
-            "detail": "Simon caught Suki bribing staff to release legionella bacteria into Golden Lotus's water tank to bankrupt her rival."
+            "detail": "Simon intercepted a rival-spa wire transfer paying staff to sabotage Golden Lotus's water tank with legionella bacteria."
           }
         ],
         "solutionText": "Suki Rival (The Rival Spa Boss) poisoned Simon Snob! Suki had snuck into Golden Lotus to sabotage their hydrotherapy tanks, and Simon caught her on tape. At 9:09 PM, Suki left pillow decoys in the Salt Cave, tracked pink Himalayan salt to Suite #1, chipped her green jade bangle wedging the door, and spiked Simon's tea with toxic Japanese Star Anise!",
@@ -2333,7 +2348,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Clank your iron keys and grumble that someone broke the padlock on the 1888 Apothecary Morgue earlier tonight.",
         "act2Prompt": "Testify that at 12:05 AM you found the Apothecary Morgue cabinet pried open and a lethal bottle missing!",
         "publicAlibi": "Gatehouse Chain Log: Dan was outside chaining the front iron gates in the rain with two security dogs at 12:12 AM.",
-        "searchClue": "Caretaker's Lantern & Boot Check (CLEARED): Boots carry outer graveyard clay; confirms the killer tracked green morgue floor tiles into the S\u00e9ance Rotunda."
+        "searchClue": "Caretaker's Lantern & Boot Check (CLEARED): Dan's boots carry outer graveyard clay; fresh smears on the hallway runner track pale crypt dust straight toward the S\u00e9ance Rotunda."
       },
       {
         "id": "c_sus5",
@@ -2345,7 +2360,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Mock the 'spooky ghosts' and remind everyone that full-spectrum infrared cameras don't lie.",
         "act2Prompt": "Share that the infrared camera in the hallway caught someone using a hidden decoy trick at 12:06 AM to fake their alibi!",
         "publicAlibi": "Control Room Switchboard Log: Chloe was live-switching 8 camera feeds in the AV van from 12:00 to 12:16 AM.",
-        "searchClue": "Infrared Tape #04 (CLEARED): Confirms Chloe never left the AV desk; timestamp 12:08 AM captures the killer's silhouette at the dumbwaiter."
+        "searchClue": "Infrared Tape #04 (CLEARED): Confirms Chloe stayed strapped to the AV desk; timestamp 12:08 AM captures a dark cloaked silhouette pausing beside the dumbwaiter pulley."
       },
       {
         "id": "c_sus6",
@@ -2357,7 +2372,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Strike your tuning fork to test the room's acoustics and lecture on 19th-century asylum sedatives.",
         "act2Prompt": "Confirm the exact forensic chemical signature of the 1888 toxin mixed into Zack's chalice.",
         "publicAlibi": "Library Barograph Log: Dr. Dave was calibrating seismic needles in the conservatory with the sound engineer at 12:10 AM.",
-        "searchClue": "Parapsychology Casebook (CLEARED): Matches the chemical symptoms of the murder weapon directly to the killer's stash."
+        "searchClue": "Parapsychology Casebook (CLEARED): Dr. Dave's instrument case holds only EMF meters and swabs; his chemical table links the chalice toxin's symptoms to an heirloom occult compound."
       },
       {
         "id": "c_sus7",
@@ -2369,7 +2384,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Take dramatic notes on everyone's nervousness and ask how they'd stage a 'supernatural' murder.",
         "act2Prompt": "Testify that at 11:55 PM you saw the killer stealing bitter wormwood absinthe from the parlor bar to mask a foul chemical taste!",
         "publicAlibi": "Parlor Fireplace Witness: Three guests watched Lucy reading chapters aloud by the hearth from 12:00 to 12:15 AM.",
-        "searchClue": "Novelist's Blotter Notes (CLEARED): Confirms the killer used green wormwood absinthe to disguise the poison in the dark."
+        "searchClue": "Novelist's Blotter Notes (CLEARED): Lucy's thermos holds plain chamomile; her tasting log notes the ceremonial chalice reeked of sharp wormwood absinthe masking something bitter."
       },
       {
         "id": "c_sus8",
@@ -2381,7 +2396,7 @@ const MYSTERY_PACKS = {
         "act1Prompt": "Offer cash for anyone's heirloom jewelry and warn that the Ouija board on the table is coated in UV-reactive phosphorus.",
         "act2Prompt": "Reveal that whoever touched the Ouija planchette & Altar Vault lock at 12:08 AM now has invisible glowing phosphorus powder on their hands!",
         "publicAlibi": "Foyer Display Case Log: Morty was appraising locked silverware in the front hall at 12:12 AM.",
-        "searchClue": "UV Phosphorus Lamp Test (CLEARED): Confirms the killer's hands and sleeves glow neon green under ultraviolet inspection."
+        "searchClue": "UV Phosphorus Lamp Test (CLEARED): Morty's velvet gloves show zero glow under blacklight; the beam instead lit up faint neon-green handprints along the Altar Vault rim."
       }
     ],
     "variants": [
@@ -2390,7 +2405,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "BLOOD-CURDLING SCREAM! At 12:12 AM, the s\u00e9ance candles flared eerie green and blew out! Ghost Hunter Zack collapsed across the Ouija board\u2014poisoned with glowing white phosphorus & belladonna slipped into the ceremonial chalice!",
         "midRoundTwist": {
           "title": "THERMAL CAMERA EXPOSES 'FAKE HANDS'",
-          "detail": "The ceiling infrared thermal camera just revealed how Madam Vera kept 'both hands' on the table at 12:07 AM: she inflated a pair of warm water-filled latex spirit gloves on the table while slipping behind the velvet curtain to the dumbwaiter!"
+          "detail": "The ceiling infrared thermal camera just revealed two warm water-filled latex spirit gloves resting on the velvet tablecloth at 12:07 AM\u2014while the medium's chair sat cold and empty behind the curtain!"
         },
         "forensicAutopsy": [
           {
@@ -2406,7 +2421,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Altar Vault Spirit-Tape",
-            "detail": "Zack recorded Madam Vera confessing she used hidden microphones to blackmail grieving widows out of $2.4 Million."
+            "detail": "Zack's dossier traces a hidden-microphone blackmail scheme tied to the séance parlor—$2.4 Million extorted from grieving widows."
           }
         ],
         "solutionText": "Madam Vera (The Fake Psychic) poisoned Zack Ghost! Zack caught Vera using hidden bugs to extort $2.4 Million from grieving widows. During the midnight s\u00e9ance blackout, Vera left warm water-filled latex 'spirit hands' on the table, slipped behind the curtain to unlock the Altar Vault (snagging her silver shawl fringe and cracking her amethyst ring), and spiked the chalice with Belladonna and glowing phosphorus!",
@@ -2422,7 +2437,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "BLOOD-CURDLING SCREAM! At 12:12 AM, the iron chandelier violently shook and Ghost Hunter Zack collapsed over the s\u00e9ance altar\u2014poisoned with lethal 18th-century Aqua Tofana arsenic slipped into the communion chalice!",
         "midRoundTwist": {
           "title": "CHAPEL CASSOCK DECOY & CENSER SMOKE",
-          "detail": "Security sensors in the East Chapel just revealed Father Mike draped his spare black cassock over a kneeling mannequin in heavy frankincense smoke at 12:04 AM while sneaking through the confessional passage into the S\u00e9ance Rotunda!"
+          "detail": "Security sensors in the East Chapel just revealed a spare black cassock draped over a kneeling mannequin in heavy frankincense smoke at 12:04 AM\u2014leaving the confessional passage to the S\u00e9ance Rotunda wide open!"
         },
         "forensicAutopsy": [
           {
@@ -2438,7 +2453,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Altar Vault Spirit-Tape",
-            "detail": "Zack had customs manifests proving Father Mike looted $3M of gold reliquaries from condemned European crypts."
+            "detail": "Zack's customs manifests link $3M of gold reliquaries looted from condemned European crypts to shipping crates signed in the East Chapel."
           }
         ],
         "solutionText": "Father Mike (The Shady Exorcist) poisoned Zack Ghost! Zack discovered Mike was a wanted international tomb raider smuggling $3 Million of stolen crypt relics. At 12:04 AM, Mike obscured the hallway chapel with heavy frankincense smoke around a kneeling decoy, slipped through the confessional wall passage, snapped his brass chain on the dumbwaiter, and poisoned the chalice with antique Aqua Tofana arsenic!",
@@ -2454,7 +2469,7 @@ const MYSTERY_PACKS = {
         "crimeSceneReport": "BLOOD-CURDLING SCREAM! At 12:12 AM, red emergency lights flashed across the weeping portraits as Ghost Hunter Zack collapsed\u2014poisoned with industrial cyanide core-drilling solvent in the s\u00e9ance chalice!",
         "midRoundTwist": {
           "title": "MOTORIZED LASER LEVEL TRIPOD",
-          "detail": "The cellar forensics sweep just found Stan Builder's laser level mounted on a rotating motorized tripod in the basement\u2014clicking automatic measurements while Stan climbed the service dumbwaiter ladder at 12:05 AM!"
+          "detail": "The cellar forensics sweep just found a blueprint laser level mounted on a rotating motorized tripod in the basement\u2014clicking automated measurements while the operator climbed the service dumbwaiter ladder at 12:05 AM!"
         },
         "forensicAutopsy": [
           {
@@ -2470,7 +2485,7 @@ const MYSTERY_PACKS = {
           {
             "id": "f3",
             "title": "Altar Vault Spirit-Tape",
-            "detail": "Zack filmed Stan illegally bulldozing unmarked 1888 asylum graves at night to avoid a $15M archaeological halt order."
+            "detail": "Zack's drone footage captured unlicensed midnight bulldozing over unmarked 1888 asylum graves to dodge a $15M archaeological halt order."
           }
         ],
         "solutionText": "Stan Builder (The Condo Developer) poisoned Zack Ghost! Zack caught Stan secretly excavating protected 1888 asylum graves at night to save his $15 Million condo development. At 12:05 AM, Stan left his laser level on a motorized tripod in the cellar, climbed the dumbwaiter shaft (leaving blue blueprint ink and tearing his gold watch crown), and spiked Zack's chalice with cyanide solvent!",
@@ -2488,7 +2503,7 @@ const MYSTERY_PACKS = {
 const packCache = {};
 function getEffectivePack(mysteryId, variantIdx = 0) {
   const safeId = MYSTERY_PACKS[mysteryId] ? mysteryId : "reunion_99";
-  const normIdx = (typeof variantIdx === "number" && variantIdx >= 0) ? (variantIdx % 3) : 0;
+  const normIdx = (typeof variantIdx === "number" && Number.isFinite(variantIdx) && variantIdx >= 0) ? (Math.floor(variantIdx) % 3) : 0;
   const cacheKey = `${safeId}__${normIdx}`;
   if (packCache[cacheKey]) return packCache[cacheKey];
 
@@ -2547,11 +2562,14 @@ class SoundEngine {
     this.bufferCache = {};
     this.bufferLoads = {};
     this.failedAssets = new Set();
+    this.assetRetryAfter = {};
     this.audioPlayer = new Audio();
     this.audioPlayer.preload = "auto";
     this.isSpeakingCloud = false;
     this.isPlayingMajorVO = false;
     this.isDuckingSfx = false;
+    this.activeSfxDuckCount = 0;
+    this.sfxDuckTimeouts = new Set();
     this.isLoadingAmbient = false;
     this.hasUnlockedCtx = false;
     this.ambientSeq = 0;
@@ -2654,6 +2672,9 @@ class SoundEngine {
     if (this.failedAssets.has(filename)) {
       return Promise.reject(new Error("Asset previously failed: " + filename));
     }
+    if (this.assetRetryAfter[filename] && Date.now() < this.assetRetryAfter[filename]) {
+      return Promise.reject(new Error("Asset retry backoff: " + filename));
+    }
     if (this.bufferLoads[filename]) {
       return this.bufferLoads[filename];
     }
@@ -2681,6 +2702,8 @@ class SoundEngine {
         delete this.bufferLoads[filename];
         if (err && (err.httpStatus === 404 || err.httpStatus === 410)) {
           this.failedAssets.add(filename);
+        } else {
+          this.assetRetryAfter[filename] = Date.now() + 30000;
         }
         throw err;
       });
@@ -3019,6 +3042,9 @@ class SoundEngine {
     }
     this.stopAmbient();
     this.stopVoiceover();
+    this.sfxDuckTimeouts.forEach(tid => clearTimeout(tid));
+    this.sfxDuckTimeouts.clear();
+    this.activeSfxDuckCount = 0;
     this.isDuckingSfx = false;
     this.activeSfxNodes.forEach(src => {
       try {
@@ -3065,19 +3091,28 @@ class SoundEngine {
   playMp3OrFallback(mp3File, fallbackFn, durationMs = 2500) {
     if (this.isMuted || !isValidMp3Filename(mp3File)) return;
     this.initAudioGraph();
+    this.activeSfxDuckCount++;
     this.isDuckingSfx = true;
     this.duckAmbient(true);
 
+    let finished = false;
     const finishDuck = () => {
-      this.isDuckingSfx = false;
-      if (!this.isSpeakingCloud && !this.isPlayingMajorVO) {
+      if (finished) return;
+      finished = true;
+      this.activeSfxDuckCount = Math.max(0, this.activeSfxDuckCount - 1);
+      this.isDuckingSfx = this.activeSfxDuckCount > 0;
+      if (!this.isDuckingSfx && !this.isSpeakingCloud && !this.isPlayingMajorVO) {
         this.duckAmbient(false);
       }
     };
 
     const triggerFallback = () => {
       if (fallbackFn) fallbackFn();
-      setTimeout(finishDuck, durationMs);
+      const tid = setTimeout(() => {
+        this.sfxDuckTimeouts.delete(tid);
+        finishDuck();
+      }, durationMs);
+      this.sfxDuckTimeouts.add(tid);
     };
 
     if (this.canUseWebAudioFetch()) {
@@ -3524,7 +3559,7 @@ const storedPlayerId = safeStorageGet("mm_player_id");
 const storedMugshot = safeStorageGet("mm_player_mugshot", "");
 let storedHostCodes = {};
 try {
-  const rawHostCodes = localStorage.getItem("mm_host_codes");
+  const rawHostCodes = safeStorageGet("mm_host_codes");
   if (rawHostCodes) storedHostCodes = JSON.parse(rawHostCodes) || {};
 } catch (e) {}
 
@@ -3562,18 +3597,32 @@ let appRootDelegatedBound = false;
 let midTwistLatch = false;
 let lastRenderedQRRoom = null;
 let cachedQRDataUrl = null;
+let lastOnDisconnectKey = null;
 let mugshotStream = null;
+let mugshotRequestSeq = 0;
 const localChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("noir_mystery_sync") : null;
 
 async function openMugshotModal() {
   const modal = document.getElementById("mugshotModal");
   const video = document.getElementById("mugshotVideo");
+  const reqSeq = ++mugshotRequestSeq;
   modal.classList.remove("hidden");
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+    return;
+  }
   try {
-    mugshotStream = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
       audio: false
     });
+    if (reqSeq !== mugshotRequestSeq || modal.classList.contains("hidden")) {
+      stream.getTracks().forEach(t => t.stop());
+      return;
+    }
+    if (mugshotStream) {
+      mugshotStream.getTracks().forEach(t => t.stop());
+    }
+    mugshotStream = stream;
     video.srcObject = mugshotStream;
     await video.play().catch(() => {});
   } catch (err) {
@@ -3582,6 +3631,7 @@ async function openMugshotModal() {
 }
 
 function closeMugshotModal() {
+  mugshotRequestSeq++;
   const modal = document.getElementById("mugshotModal");
   modal.classList.add("hidden");
   if (mugshotStream) {
@@ -3654,10 +3704,11 @@ function savePlayerMugshot(dataUrl) {
     return alert("Invalid or oversized image format. Please use a JPEG, PNG, or WebP photo.");
   }
   appState.playerMugshot = dataUrl;
-  try { localStorage.setItem("mm_player_mugshot", dataUrl); } catch (e) {}
+  safeStorageSet("mm_player_mugshot", dataUrl);
   if (appState.sessionData && appState.sessionData.players && appState.sessionData.players[appState.playerId]) {
     if (firebaseDb && appState.roomCode) {
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/mugshot`).set(dataUrl);
+      const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/mugshot`).set(dataUrl);
+      if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("savePlayerMugshot", err));
     } else {
       const copy = JSON.parse(JSON.stringify(appState.sessionData));
       copy.players[appState.playerId].mugshot = dataUrl;
@@ -3677,17 +3728,19 @@ async function captureNoirMugshot() {
   const modal = document.getElementById("mugshotModal");
   const card = document.getElementById("mugshotBoothCard");
 
-  if (useFlash && modal && card) {
-    modal.classList.add("!bg-white");
-    card.classList.add("!bg-white");
-    await new Promise(r => setTimeout(r, 260));
-  }
-
-  const dataUrl = processImageToNoirBase64(video, video.videoWidth, video.videoHeight);
-
-  if (useFlash && modal && card) {
-    modal.classList.remove("!bg-white");
-    card.classList.remove("!bg-white");
+  let dataUrl = null;
+  try {
+    if (useFlash && modal && card) {
+      modal.classList.add("!bg-white");
+      card.classList.add("!bg-white");
+      await new Promise(r => setTimeout(r, 260));
+    }
+    dataUrl = processImageToNoirBase64(video, video.videoWidth, video.videoHeight);
+  } finally {
+    if (useFlash && modal && card) {
+      modal.classList.remove("!bg-white");
+      card.classList.remove("!bg-white");
+    }
   }
 
   if (!dataUrl) {
@@ -3699,11 +3752,21 @@ async function captureNoirMugshot() {
 }
 
 function handleMugshotFileUpload(ev) {
-  const file = ev.target.files && ev.target.files[0];
+  const input = ev && ev.target;
+  const file = input && input.files && input.files[0];
+  if (input) input.value = "";
   if (!file) return;
+  if (file.type && !file.type.startsWith("image/")) {
+    return alert("Please select a valid image file (JPEG, PNG, or WebP).");
+  }
+  if (file.size && file.size > 15 * 1024 * 1024) {
+    return alert("That image is too large (max 15 MB). Please choose a smaller photo.");
+  }
   const reader = new FileReader();
+  reader.onerror = () => alert("Could not read that file—please try another photo.");
   reader.onload = (e) => {
     const img = new Image();
+    img.onerror = () => alert("Could not decode that image—please try another photo.");
     img.onload = () => {
       const dataUrl = processImageToNoirBase64(img, img.width, img.height);
       if (!dataUrl) {
@@ -3764,12 +3827,14 @@ function promptEditPlayerName() {
   if (!clean) return;
 
   appState.playerName = clean;
-  try { localStorage.setItem("mm_player_name", clean); } catch (e) {}
+  safeStorageSet("mm_player_name", clean);
 
   if (appState.sessionData && appState.sessionData.players && appState.sessionData.players[appState.playerId]) {
     if (firebaseDb && appState.roomCode) {
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/name`).set(clean);
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+      const p1 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/name`).set(clean);
+      const p2 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+      if (p1 && typeof p1.catch === "function") p1.catch(err => handleFirebaseWriteError("promptEditPlayerName", err));
+      if (p2 && typeof p2.catch === "function") p2.catch(() => {});
     } else {
       const copy = JSON.parse(JSON.stringify(appState.sessionData));
       copy.players[appState.playerId].name = clean;
@@ -3812,7 +3877,7 @@ function getCorkboardKey() {
 
 function getCorkboardData() {
   try {
-    const raw = localStorage.getItem(getCorkboardKey());
+    const raw = safeStorageGet(getCorkboardKey());
     return raw ? JSON.parse(raw) : {};
   } catch (e) {
     return {};
@@ -3826,14 +3891,16 @@ function cycleCorkboardStatus(charId) {
   const next = order[(order.indexOf(cur) + 1) % order.length];
   if (!data[charId]) data[charId] = { status: next, note: "" };
   else data[charId].status = next;
-  try { localStorage.setItem(getCorkboardKey(), JSON.stringify(data)); } catch (e) {}
+  safeStorageSet(getCorkboardKey(), JSON.stringify(data));
 
   const primeTargets = Object.keys(data).filter(k => data[k] && data[k].status === "prime");
   const s = appState.sessionData;
   if (s && s.players && s.players[appState.playerId]) {
     if (firebaseDb && appState.roomCode) {
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/primeTargets`).set(primeTargets.length > 0 ? primeTargets : null);
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+      const p1 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}/primeTargets`).set(primeTargets.length > 0 ? primeTargets : null);
+      const p2 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+      if (p1 && typeof p1.catch === "function") p1.catch(err => handleFirebaseWriteError("cycleCorkboardStatus", err));
+      if (p2 && typeof p2.catch === "function") p2.catch(() => {});
     } else {
       const copy = JSON.parse(JSON.stringify(s));
       copy.players[appState.playerId].primeTargets = primeTargets;
@@ -3862,7 +3929,7 @@ function saveCorkboardNote(charId, noteText) {
   const data = getCorkboardData();
   if (!data[charId]) data[charId] = { status: "suspect", note: noteText };
   else data[charId].note = noteText;
-  try { localStorage.setItem(getCorkboardKey(), JSON.stringify(data)); } catch (e) {}
+  safeStorageSet(getCorkboardKey(), JSON.stringify(data));
 }
 
 function toggleCorkboardDrawer() {
@@ -3898,9 +3965,7 @@ function toggleTvCompactMode() {
   }
   const next = !isTvCompactActive();
   appState.tvCompactMode = next;
-  try {
-    localStorage.setItem("mm_tv_compact", next ? "true" : "false");
-  } catch (e) {}
+  safeStorageSet("mm_tv_compact", next ? "true" : "false");
 
   if (firebaseDb && appState.roomCode) {
     firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
@@ -3921,9 +3986,7 @@ function toggleTvCompactFromHost(checked) {
   }
   const next = Boolean(checked);
   appState.tvCompactMode = next;
-  try {
-    localStorage.setItem("mm_tv_compact", next ? "true" : "false");
-  } catch (e) {}
+  safeStorageSet("mm_tv_compact", next ? "true" : "false");
 
   if (firebaseDb && appState.roomCode) {
     firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
@@ -3981,10 +4044,11 @@ function changePacingPreset(presetKey) {
   }
   const validKey = PACING_PRESETS[presetKey] ? presetKey : "standard";
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       pacingPreset: validKey,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("changePacingPreset", err));
   } else {
     const s = JSON.parse(JSON.stringify(appState.sessionData));
     s.pacingPreset = validKey;
@@ -4021,12 +4085,13 @@ function toggleAct1Mission(missionIdx) {
   }
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`players/${appState.playerId}/act1Missions`]: currentMissions,
       [`players/${appState.playerId}/act1BonusClaimed`]: nextClaimed,
       [`players/${appState.playerId}/patDownTokens`]: nextTokens,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("toggleAct1Mission", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.players[appState.playerId].act1Missions = currentMissions;
@@ -4078,12 +4143,13 @@ function triggerHotSeat(charId) {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       hotSeat: hotSeatObj,
       pausedHotSeatRemMs: null,
       latestEvent: evObj,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("triggerHotSeat", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.hotSeat = hotSeatObj;
@@ -4101,11 +4167,12 @@ function clearHotSeat() {
   }
   const now = Date.now();
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       hotSeat: null,
       pausedHotSeatRemMs: null,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("clearHotSeat", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.hotSeat = null;
@@ -4162,12 +4229,12 @@ function autoPurgeExpiredRooms() {
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
       if (k && k.startsWith("mm_room_")) {
-        const raw = localStorage.getItem(k);
+        const raw = safeStorageGet(k);
         if (raw) {
           const parsed = JSON.parse(raw);
           const ts = parsed.updatedAt || parsed.createdAt || 0;
           if (ts > 0 && ts < cutoff) {
-            localStorage.removeItem(k);
+            safeStorageRemove(k);
           }
         }
       }
@@ -4183,7 +4250,7 @@ function syncPlayerIdToAuthUid(forceOverwrite = false) {
     appState.authUid = uid;
     if (forceOverwrite || !appState.sessionData) {
       appState.playerId = uid;
-      try { localStorage.setItem("mm_player_id", uid); } catch (e) {}
+      safeStorageSet("mm_player_id", uid);
     }
     return uid;
   }
@@ -4342,9 +4409,7 @@ function initSyncBackend() {
 function saveLocalHostCode(roomCode, hostCode) {
   if (!isValidRoomCode(roomCode) || !/^\d{4}$/.test(String(hostCode || ""))) return;
   appState.localHostCodes[roomCode] = String(hostCode);
-  try {
-    localStorage.setItem("mm_host_codes", JSON.stringify(appState.localHostCodes));
-  } catch (e) {}
+  safeStorageSet("mm_host_codes", JSON.stringify(appState.localHostCodes));
 }
 
 function getVisibleHostCode(s) {
@@ -4553,7 +4618,7 @@ function writeRoomState(sessionObj) {
   if (firebaseDb && appState.roomCode) {
     return firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).set(sessionObj);
   } else if (appState.roomCode) {
-    localStorage.setItem(`mm_room_${appState.roomCode}`, JSON.stringify(sessionObj));
+    safeStorageSet(`mm_room_${appState.roomCode}`, JSON.stringify(sessionObj));
     if (localChannel) {
       localChannel.postMessage({ roomCode: appState.roomCode, session: sessionObj });
     }
@@ -4572,7 +4637,9 @@ function handleIncomingSessionUpdate(newSession) {
   if (typeof newSession.variantIndex !== "number") newSession.variantIndex = 0;
   if (!newSession.midTwistTriggered) midTwistLatch = false;
   if (newSession.round === 0) {
-    try { localStorage.removeItem(getCorkboardKey()); } catch (e) {}
+    if (!appState.sessionData || appState.sessionData.round !== 0) {
+      safeStorageRemove(getCorkboardKey());
+    }
   }
 
   // Subscribe to host secret if we are authorized Host or TV and don't have the code cached yet
@@ -4594,17 +4661,21 @@ function handleIncomingSessionUpdate(newSession) {
   // Disconnect lifecycle management without constant polling:
   // In Round 0 (Lobby), arm onDisconnect().remove()
   // In Round 1+ (Act I-IV), cancel onDisconnect so players who sleep/reload don't lose character roles!
+  // Deduplicate so we only send control frames on room/round/membership transitions.
   if (firebaseDb && appState.roomCode && appState.playerId) {
-    try {
-      const pRef = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}`);
-      if (newSession.round === 0) {
-        if (newSession.players && newSession.players[appState.playerId]) {
+    const inLobby = newSession.round === 0 && Boolean(newSession.players && newSession.players[appState.playerId]);
+    const nextKey = `${appState.roomCode}:${appState.playerId}:${inLobby ? "lobby_arm" : "active_cancel"}`;
+    if (nextKey !== lastOnDisconnectKey) {
+      lastOnDisconnectKey = nextKey;
+      try {
+        const pRef = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/players/${appState.playerId}`);
+        if (inLobby) {
           pRef.onDisconnect().remove();
+        } else {
+          pRef.onDisconnect().cancel();
         }
-      } else {
-        pRef.onDisconnect().cancel();
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
   }
 
   // Self-healing Host check: if no connected human player owns hostUid/isHost in lobby, promote first human player
@@ -4775,24 +4846,25 @@ function createNewRoom(mysteryId, openAsMode) {
   saveLocalHostCode(code, hostCode);
 
   appState.viewMode = openAsMode;
-  try {
-    localStorage.setItem("mm_active_room", code);
-    localStorage.setItem("mm_active_mode", openAsMode);
-  } catch (e) {}
+  safeStorageSet("mm_active_room", code);
+  safeStorageSet("mm_active_mode", openAsMode);
   updateModeBadge();
   subscribeToRoom(code, () => {
     const p = writeRoomState(initialSession);
-    if (firebaseDb) {
-      const writeSecret = () => {
+    const afterCreate = () => {
+      if (firebaseDb) {
         try {
           firebaseDb.ref(`room_host_secrets/${code}`).set({ hostCode, updatedAt: now }).catch(() => {});
         } catch (e) {}
-      };
-      if (p && typeof p.then === "function") p.then(writeSecret).catch(() => {});
-      else writeSecret();
-    }
-    if (openAsMode === "player" && appState.playerName) {
-      registerPlayerInSession(appState.playerId, appState.playerName);
+      }
+      if (openAsMode === "player" && appState.playerName) {
+        registerPlayerInSession(appState.playerId, appState.playerName);
+      }
+    };
+    if (firebaseDb && p && typeof p.then === "function") {
+      p.then(afterCreate).catch(err => handleFirebaseWriteError("createNewRoom", err, "Failed to create room. Please check your connection and try again."));
+    } else {
+      afterCreate();
     }
   });
 }
@@ -4806,7 +4878,7 @@ function joinExistingRoom(code, playerName, asMode) {
   if (asMode === "player") {
     if (!playerName || !playerName.trim()) return alert("Please enter your name.");
     appState.playerName = playerName.trim().slice(0, 24);
-    try { localStorage.setItem("mm_player_name", appState.playerName); } catch (e) {}
+    safeStorageSet("mm_player_name", appState.playerName);
   }
 
   if (firebaseAuth && (!firebaseAuth.currentUser || !appState.authTokenVerified) && authReadyPromise) {
@@ -5180,7 +5252,8 @@ function toggleTimerPause() {
   }
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(updates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(updates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("toggleTimerPause", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     Object.assign(copy, updates);
@@ -5229,12 +5302,13 @@ function triggerKillerSabotage(actionType) {
     };
 
     if (firebaseDb && appState.roomCode) {
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+      const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
         sabotageCooldownUntil: nextCooldownUntil,
         sabotageBlackoutUntil: blackoutUntil,
         latestEvent: evObj,
         updatedAt: now
       });
+      if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("sabotageBlackout", err));
     } else {
       const copy = JSON.parse(JSON.stringify(s));
       copy.sabotageCooldownUntil = nextCooldownUntil;
@@ -5280,11 +5354,12 @@ function triggerKillerSabotage(actionType) {
     };
 
     if (firebaseDb && appState.roomCode) {
-      firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+      const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
         sabotageCooldownUntil: nextCooldownUntil,
         [`players/${targetPid}/plantedDecoys/${decoyId}`]: decoyObj,
         updatedAt: now
       });
+      if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("sabotageDecoy", err));
     } else {
       const copy = JSON.parse(JSON.stringify(s));
       copy.sabotageCooldownUntil = nextCooldownUntil;
@@ -5320,7 +5395,8 @@ function addFiveMinutesToTimer() {
   }
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(updates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(updates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("addFiveMinutesToTimer", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     Object.assign(copy, updates);
@@ -5334,10 +5410,11 @@ function toggleAccompliceOption(checked) {
     return alert("Only the Host or Smart TV can toggle Accomplice Mode.");
   }
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       accompliceEnabled: Boolean(checked),
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("toggleAccompliceOption", err));
   } else {
     const s = JSON.parse(JSON.stringify(appState.sessionData));
     s.accompliceEnabled = Boolean(checked);
@@ -5381,7 +5458,8 @@ function addDemoPlayersToFillSix() {
   if (!addedAny) return;
   if (firebaseDb && appState.roomCode) {
     fbUpdates.updatedAt = Date.now();
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("addDemoPlayersToFillSix", err));
   } else {
     writeRoomState(s);
   }
@@ -5389,7 +5467,7 @@ function addDemoPlayersToFillSix() {
 
 function getLocalPlayedVariants() {
   try {
-    const raw = localStorage.getItem("mm_played_variants");
+    const raw = safeStorageGet("mm_played_variants");
     return raw ? JSON.parse(raw) : {};
   } catch (e) {
     return {};
@@ -5418,7 +5496,7 @@ function recordPlayedVariant(mysteryId, variantIdx, s) {
   const prevLocal = Array.isArray(localMap[mysteryId]) ? localMap[mysteryId] : [];
   const nextLocal = prevLocal.includes(variantIdx) ? prevLocal : [...prevLocal, variantIdx];
   localMap[mysteryId] = nextLocal.length >= 3 ? [variantIdx] : nextLocal;
-  try { localStorage.setItem("mm_played_variants", JSON.stringify(localMap)); } catch (e) {}
+  safeStorageSet("mm_played_variants", JSON.stringify(localMap));
 
   const roomMap = (s && s.playedVariants && typeof s.playedVariants === "object") ? JSON.parse(JSON.stringify(s.playedVariants)) : {};
   const prevRoom = Array.isArray(roomMap[mysteryId]) ? roomMap[mysteryId] : [];
@@ -5441,11 +5519,12 @@ function changeRoomMystery(newMysteryId) {
     speechText: `Now loading mystery cartridge: ${pack.title}.`
   };
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       mysteryId: newMysteryId,
       latestEvent: evObj,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("changeRoomMystery", err));
   } else {
     const s = JSON.parse(JSON.stringify(appState.sessionData));
     s.mysteryId = newMysteryId;
@@ -5509,9 +5588,9 @@ function assignCharactersAndStartAct1() {
     s.players[pid].unlockedPrivateClues = {};
     s.players[pid].plantedDecoys = {};
 
-    if (assignedChar.role === "killer" && !pid.startsWith("bot_")) {
+    if (assignedChar.role === "killer" && !isBotPlayer(s.players[pid])) {
       assignedKillerUid = pid;
-    } else if (assignedChar.role === "victim" && !pid.startsWith("bot_")) {
+    } else if (assignedChar.role === "victim" && !isBotPlayer(s.players[pid])) {
       assignedGhostUid = pid;
     }
 
@@ -5584,7 +5663,8 @@ function assignCharactersAndStartAct1() {
       fbUpdates[`players/${pid}/unlockedPrivateClues`] = null;
       fbUpdates[`players/${pid}/plantedDecoys`] = null;
     });
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("assignCharactersAndStartAct1", err, "Failed to start Act I. Please try again."));
   } else {
     writeRoomState(s);
   }
@@ -5593,6 +5673,9 @@ function assignCharactersAndStartAct1() {
 function executePinPatDown() {
   const s = appState.sessionData;
   if (!s || !s.players) return;
+  if (s.round !== 2) {
+    return alert("1-on-1 Pat-Downs are only available during Act II (Investigation).");
+  }
   if (s.isPaused) {
     HapticsEngine.trigger("ERROR");
     return alert("Investigation is currently paused for a Drink / Bathroom Intermission!");
@@ -5631,11 +5714,12 @@ function executePinPatDown() {
   HapticsEngine.trigger("PATDOWN_UNLOCKED");
   const newTokens = Math.max(0, (me.patDownTokens ?? 1) - 1);
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`players/${appState.playerId}/patDownTokens`]: newTokens,
       [`players/${appState.playerId}/unlockedPrivateClues/${targetChar.id}`]: targetChar.id,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("executePinPatDown", err, "Pat-down failed to sync. Please try again."));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.players[appState.playerId].patDownTokens = newTokens;
@@ -5676,7 +5760,7 @@ function triggerBlackoutMurder() {
   midTwistLatch = false;
   const pacingCfg = getPacingConfig(s.pacingPreset);
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       round: 2,
       isPaused: false,
       pausedRemainingMs: null,
@@ -5688,6 +5772,7 @@ function triggerBlackoutMurder() {
       latestEvent: evObj,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("triggerBlackoutMurder", err));
   } else {
     s.round = 2;
     s.isPaused = false;
@@ -5730,11 +5815,12 @@ function releaseVictimPocketNote() {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`publicClues/${clueId}`]: clueObj,
       latestEvent: evObj,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("releaseVictimPocketNote", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     if (!copy.publicClues) copy.publicClues = {};
@@ -5773,12 +5859,18 @@ function triggerMidRoundTwist() {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       midTwistTriggered: true,
       ["publicClues/twist_mid"]: clueObj,
       latestEvent: evObj,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") {
+      p.catch(err => {
+        midTwistLatch = false;
+        handleFirebaseWriteError("triggerMidRoundTwist", err);
+      });
+    }
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.midTwistTriggered = true;
@@ -5814,11 +5906,12 @@ function releaseForensicClue(clueId) {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`publicClues/${item.id}`]: clueObj,
       latestEvent: evObj,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("releaseForensicClue", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     if (!copy.publicClues) copy.publicClues = {};
@@ -5857,11 +5950,12 @@ function releaseCharacterSearchClue(charId, sourceLabel = "Detective Search") {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`publicClues/${clueId}`]: clueObj,
       latestEvent: evObj,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("releaseCharacterSearchClue", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     if (!copy.publicClues) copy.publicClues = {};
@@ -5899,12 +5993,13 @@ function sharePlayerAlibiClue(pid) {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       [`players/${pid}/sharedAlibi`]: true,
       [`publicClues/${clueId}`]: clueObj,
       latestEvent: evObj,
       updatedAt: Date.now()
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("sharePlayerAlibiClue", err));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.players[pid].sharedAlibi = true;
@@ -6002,7 +6097,8 @@ function advanceToAct3Voting() {
     Object.entries(s.publicClues).forEach(([k, v]) => {
       fbUpdates[`publicClues/${k}`] = v;
     });
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("advanceToAct3Voting", err, "Failed to open voting. Please try again."));
   } else {
     writeRoomState(s);
   }
@@ -6031,8 +6127,10 @@ function submitPlayerVote(voterId, suspectCharId) {
 
   HapticsEngine.trigger("VOTE_LOCKED");
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}/votes/${voterId}`).set(nextVote);
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+    const p1 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/votes/${voterId}`).set(nextVote);
+    const p2 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+    if (p1 && typeof p1.catch === "function") p1.catch(err => handleFirebaseWriteError("submitPlayerVote", err, "Vote failed to save. Please try again."));
+    if (p2 && typeof p2.catch === "function") p2.catch(() => {});
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     if (!copy.votes) copy.votes = {};
@@ -6059,8 +6157,10 @@ function submitAwardVote(voterId, category, targetPlayerId) {
 
   HapticsEngine.trigger("VOTE_LOCKED");
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}/awardVotes/${category}/${voterId}`).set(nextTarget);
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+    const p1 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/awardVotes/${category}/${voterId}`).set(nextTarget);
+    const p2 = firebaseDb.ref(`mystery_rooms/${appState.roomCode}/updatedAt`).set(Date.now());
+    if (p1 && typeof p1.catch === "function") p1.catch(err => handleFirebaseWriteError("submitAwardVote", err, "Award vote failed to save. Please try again."));
+    if (p2 && typeof p2.catch === "function") p2.catch(() => {});
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     if (!copy.awardVotes) copy.awardVotes = {};
@@ -6124,7 +6224,7 @@ function revealFinalSolution() {
   };
 
   if (firebaseDb && appState.roomCode) {
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update({
       round: 4,
       isPaused: false,
       pausedRemainingMs: null,
@@ -6132,6 +6232,7 @@ function revealFinalSolution() {
       latestEvent: evObj,
       updatedAt: now
     });
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("revealFinalSolution", err, "Failed to reveal solution. Please try again."));
   } else {
     s.round = 4;
     s.isPaused = false;
@@ -6193,7 +6294,8 @@ function resetRoomForNextGame(optionalNextMysteryId) {
       fbUpdates[`players/${pid}/unlockedPrivateClues`] = null;
       fbUpdates[`players/${pid}/plantedDecoys`] = null;
     });
-    firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    const p = firebaseDb.ref(`mystery_rooms/${appState.roomCode}`).update(fbUpdates);
+    if (p && typeof p.catch === "function") p.catch(err => handleFirebaseWriteError("resetRoomForNextGame", err, "Failed to reset room. Please try again."));
   } else {
     const copy = JSON.parse(JSON.stringify(s));
     copy.mysteryId = nextMysteryId;
@@ -6238,18 +6340,20 @@ let wasSabotageOnCooldown = false;
 let wasHotSeatActive = false;
 
 setInterval(() => {
-  const badge = document.getElementById("timerBadge");
-  const tvTimer = document.getElementById("tvTimerDisplay");
   const s = appState.sessionData;
-
   if (appState.viewMode === "home" || !s || (!s.phaseEndsAt && !s.isPaused) || s.round === 0 || s.round === 4) {
-    if (badge) badge.classList.add("hidden");
-    if (tvTimer) tvTimer.textContent = "--:--";
-    if (isAudioOutputActive()) {
+    const badge = document.getElementById("timerBadge");
+    if (badge && !badge.classList.contains("hidden")) badge.classList.add("hidden");
+    const tvTimer = document.getElementById("tvTimerDisplay");
+    if (tvTimer && tvTimer.textContent !== "--:--") tvTimer.textContent = "--:--";
+    if (isAudioOutputActive() && soundFX.escalationPhase !== "NORMAL") {
       soundFX.evaluateEscalation(999, false, false, 0);
     }
     return;
   }
+
+  const badge = document.getElementById("timerBadge");
+  const tvTimer = document.getElementById("tvTimerDisplay");
 
   const remainingMs = s.isPaused
     ? Math.max(0, s.pausedRemainingMs || 0)
@@ -6421,6 +6525,7 @@ function resetToHome(skipServerRemove = false) {
   appState.roomCode = "";
   appState.sessionData = null;
   appState.qrScannedRoom = false;
+  lastOnDisconnectKey = null;
   safeStorageRemove("mm_active_room");
   safeStorageRemove("mm_active_mode");
 
@@ -6574,11 +6679,11 @@ function renderHomeLauncher() {
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Room Code</label>
-                  <input id="joinRoomCodeInput" type="text" maxlength="6" value="${escapeHtml(appState.roomCode || appState.lastRoomCode || '')}" oninput="handleJoinCodeInput(this.value)" placeholder="e.g. K9X4M2" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 sm:p-3 text-base font-mono-code uppercase tracking-widest text-indigo-300 focus:outline-none focus:border-indigo-500" />
+                  <input id="joinRoomCodeInput" type="text" maxlength="6" value="${escapeHtml(appState.roomCode || appState.lastRoomCode || '')}" oninput="handleJoinCodeInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();handleJoinPhone();}" placeholder="e.g. K9X4M2" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 sm:p-3 text-base font-mono-code uppercase tracking-widest text-indigo-300 focus:outline-none focus:border-indigo-500" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">First Name</label>
-                  <input id="joinPlayerNameInput" type="text" maxlength="20" value="${escapeHtml(appState.playerName || '')}" oninput="handleJoinNameInput(this.value)" placeholder="Your name" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 sm:p-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+                  <input id="joinPlayerNameInput" type="text" maxlength="20" value="${escapeHtml(appState.playerName || '')}" oninput="handleJoinNameInput(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();handleJoinPhone();}" placeholder="Your name" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 sm:p-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
                 </div>
               </div>
 
@@ -6697,6 +6802,16 @@ function renderAwardsBanner(s, pack) {
       ` : ""}
     </div>
   `;
+}
+
+let tickerAnimState = { eventId: null, startedAt: Date.now() };
+function getTickerAnimationDelayStyle(s) {
+  const evId = (s && s.latestEvent && s.latestEvent.id) || "default";
+  if (tickerAnimState.eventId !== evId) {
+    tickerAnimState = { eventId: evId, startedAt: Date.now() };
+  }
+  const elapsedSec = ((Date.now() - tickerAnimState.startedAt) / 1000) % 28;
+  return `animation-delay: -${elapsedSec.toFixed(2)}s;`;
 }
 
 function renderTVDashboard() {
@@ -6827,7 +6942,7 @@ function renderTVDashboard() {
           ⚡ LIVE FEED
         </span>
         <div class="flex-1 overflow-hidden">
-          <div class="ticker-move text-xs lg:text-sm font-mono-code text-amber-300">
+          <div class="ticker-move text-xs lg:text-sm font-mono-code text-amber-300" style="${getTickerAnimationDelayStyle(s)}">
             ${escapeHtml(s.latestEvent ? s.latestEvent.text : "Waiting for party to start...")}
           </div>
         </div>
@@ -7300,7 +7415,7 @@ function renderMobilePlayerView() {
   const myChar = (me && me.characterId) ? pack.characters.find(c => c.id === me.characterId) : null;
   const isHost = isAuthorizedHostOrTV(s);
   const hostCodeDisplay = getVisibleHostCode(s);
-  const transferTargets = Object.values(s.players || {}).filter(p => p && p.id !== appState.playerId && !p.id.startsWith("bot_"));
+  const transferTargets = Object.values(s.players || {}).filter(p => p && p.id !== appState.playerId && !isBotPlayer(p));
   const cluesList = getCluesList(s);
   const activeSuspects = getAssignedSuspectCharacters(s, pack);
   const myUnlockedIds = getPlayerUnlockedList(me);
